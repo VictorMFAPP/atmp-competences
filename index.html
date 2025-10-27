@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Outil de Positionnement - Compétences Numériques ATMP</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { font-family: system-ui, -apple-system, sans-serif; }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-50">
+    <div id="app"></div>
+
+    <script type="module">
+        import React, { useState } from 'https://cdn.skypack.dev/react@18.2.0';
+        import ReactDOM from 'https://cdn.skypack.dev/react-dom@18.2.0';
+
+        const SkillsAssessmentTool = () => {
+            const [currentStep, setCurrentStep] = useState('intro');
+            const [responses, setResponses] = useState({});
+            const [currentDomain, setCurrentDomain] = useState(0);
+
+            const domains = [
+                {
+                    id: 'partage-connexion',
+                    title: 'Partage de connexion',
+                    description: 'Utiliser votre téléphone pour vous connecter à Internet depuis votre ordinateur',
+                    scenarios: [
+                        {
+                            level: 'debutant',
+                            question: 'Vous êtes en déplacement et devez consulter un document urgent sur votre ordinateur portable, mais il n\'y a pas de Wi-Fi disponible.',
+                            options: [
+                                { value: 0, label: 'Je ne sais pas comment faire', desc: 'Je ne connais pas cette fonctionnalité' },
+                                { value: 1, label: 'Je sais que c\'est possible mais je ne l\'ai jamais fait', desc: 'J\'ai besoin d\'aide pour le faire' },
+                                { value: 2, label: 'Je sais activer le partage de connexion de manière autonome', desc: 'Je le fais régulièrement sans difficulté' }
+                            ]
+                        },
+                        {
+                            level: 'intermediaire',
+                            question: 'Votre partage de connexion ne fonctionne pas lors d\'une visite chez un majeur protégé.',
+                            options: [
+                                { value: 0, label: 'Je ne saurais pas résoudre le problème', desc: 'J\'attendrais de retourner au bureau' },
+                                { value: 1, label: 'J\'essaierais quelques manipulations de base', desc: 'Redémarrage du téléphone, vérification des paramètres' },
+                                { value: 2, label: 'Je sais identifier et résoudre les problèmes courants', desc: 'Vérifier les données mobiles, le mot de passe, etc.' }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    id: 'outlook-mobilite',
+                    title: 'Outlook en mobilité',
+                    description: 'Accéder à vos emails et votre agenda depuis n\'importe où',
+                    scenarios: [
+                        {
+                            level: 'debutant',
+                            question: 'Vous êtes en déplacement et devez consulter un email reçu ce matin concernant un dossier urgent.',
+                            options: [
+                                { value: 0, label: 'Je ne peux pas accéder à Outlook hors du bureau', desc: 'Je dois attendre de rentrer' },
+                                { value: 1, label: 'Je sais que c\'est possible mais j\'ai besoin d\'aide', desc: 'Je ne l\'ai jamais configuré' },
+                                { value: 2, label: 'J\'accède facilement à Outlook depuis mon téléphone ou tablette', desc: 'C\'est configuré et je l\'utilise régulièrement' }
+                            ]
+                        },
+                        {
+                            level: 'intermediaire',
+                            question: 'Vous devez répondre à un email important depuis votre téléphone et y joindre une photo prise lors d\'une visite.',
+                            options: [
+                                { value: 0, label: 'Je ne sais pas comment joindre un fichier depuis le mobile', desc: 'Je préfère attendre d\'être au bureau' },
+                                { value: 1, label: 'Je pourrais le faire mais cela me prendrait du temps', desc: 'Je ne suis pas à l\'aise avec cette manipulation' },
+                                { value: 2, label: 'Je sais répondre aux emails et joindre des fichiers en mobilité', desc: 'Je le fais de manière autonome' }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    id: 'agenda-outlook',
+                    title: 'Gestion de l\'agenda Outlook',
+                    description: 'Organiser vos rendez-vous et coordonner avec vos collègues',
+                    scenarios: [
+                        {
+                            level: 'debutant',
+                            question: 'Vous devez créer un rendez-vous dans votre agenda pour une visite chez un majeur protégé la semaine prochaine.',
+                            options: [
+                                { value: 0, label: 'Je n\'utilise pas l\'agenda Outlook', desc: 'J\'utilise un agenda papier ou autre méthode' },
+                                { value: 1, label: 'Je sais créer un rendez-vous simple avec de l\'aide', desc: 'J\'ai besoin de rappels sur la procédure' },
+                                { value: 2, label: 'Je crée facilement des rendez-vous dans mon agenda', desc: 'Je le fais régulièrement de manière autonome' }
+                            ]
+                        },
+                        {
+                            level: 'intermediaire',
+                            question: 'Vous devez organiser une réunion avec trois collègues et vérifier leurs disponibilités avant de fixer la date.',
+                            options: [
+                                { value: 0, label: 'Je ne sais pas comment voir les agendas de mes collègues', desc: 'Je leur demande par email ou téléphone' },
+                                { value: 1, label: 'Je sais que c\'est possible mais je ne le fais pas souvent', desc: 'J\'aurais besoin de réactiver mes connaissances' },
+                                { value: 2, label: 'Je consulte les disponibilités et envoie des invitations facilement', desc: 'J\'utilise l\'assistant de planification' }
+                            ]
+                        },
+                        {
+                            level: 'avance',
+                            question: 'Un collègue vous demande un accès en lecture à votre agenda pour mieux coordonner vos interventions communes.',
+                            options: [
+                                { value: 0, label: 'Je ne sais pas comment partager mon agenda', desc: 'Je ne connais pas cette fonctionnalité' },
+                                { value: 1, label: 'Je pourrais le faire avec de l\'aide', desc: 'Je ne l\'ai jamais fait seul(e)' },
+                                { value: 2, label: 'Je sais partager mon agenda et gérer les autorisations', desc: 'Je maîtrise les différents niveaux de partage' }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    id: 'teams-preparation',
+                    title: 'Préparation à Microsoft Teams',
+                    description: 'Comprendre ce nouvel outil de communication et collaboration',
+                    scenarios: [
+                        {
+                            level: 'debutant',
+                            question: 'On vous parle de Microsoft Teams qui va arriver dans l\'association.',
+                            options: [
+                                { value: 0, label: 'Je ne sais pas ce que c\'est', desc: 'C\'est totalement nouveau pour moi' },
+                                { value: 1, label: 'J\'en ai entendu parler mais je ne sais pas comment ça fonctionne', desc: 'Je ne vois pas la différence avec Outlook' },
+                                { value: 2, label: 'Je comprends que Teams complète Outlook pour la messagerie instantanée', desc: 'J\'ai déjà utilisé des outils similaires' }
+                            ]
+                        },
+                        {
+                            level: 'intermediaire',
+                            question: 'Votre équipe aura bientôt un canal Teams pour échanger rapidement au quotidien.',
+                            options: [
+                                { value: 0, label: 'Je ne comprends pas la différence avec les emails', desc: 'Je préfère continuer avec Outlook uniquement' },
+                                { value: 1, label: 'Je vois l\'intérêt mais j\'aurai besoin d\'aide au début', desc: 'Gérer deux outils me semble compliqué' },
+                                { value: 2, label: 'Je comprends l\'intérêt de Teams pour la communication rapide', desc: 'Je suis prêt(e) à l\'utiliser en complément d\'Outlook' }
+                            ]
+                        }
+                    ]
+                }
+            ];
+
+            const handleResponse = (domainId, scenarioIndex, value) => {
+                setResponses({
+                    ...responses,
+                    [`${domainId}-${scenarioIndex}`]: value
+                });
+            };
+
+            const calculateResults = () => {
+                const results = {};
+                domains.forEach(domain => {
+                    const domainScores = domain.scenarios.map((_, index) => 
+                        responses[`${domain.id}-${index}`] || 0
+                    );
+                    const average = domainScores.reduce((a, b) => a + b, 0) / domainScores.length;
+                    results[domain.id] = {
+                        title: domain.title,
+                        score: average,
+                        level: average < 0.7 ? 'débutant' : average < 1.5 ? 'intermédiaire' : 'avancé'
+                    };
+                });
+                return results;
+            };
+
+            const getRecommendations = (results) => {
+                const recommendations = [];
+                Object.entries(results).forEach(([domainId, result]) => {
+                    const domain = domains.find(d => d.id === domainId);
+                    if (result.score < 1.5) {
+                        recommendations.push({
+                            domain: result.title,
+                            priority: result.score < 0.7 ? 'Prioritaire' : 'Recommandé',
+                            description: result.score < 0.7 
+                                ? `Formation de base sur ${domain.description.toLowerCase()}`
+                                : `Perfectionnement sur ${domain.description.toLowerCase()}`
+                        });
+                    }
+                });
+                return recommendations;
+            };
+
+            const currentDomainData = domains[currentDomain];
+            const results = calculateResults();
+            const recommendations = getRecommendations(results);
+
+            if (currentStep === 'intro') {
+                return React.createElement('div', { className: 'min-h-screen p-6' },
+                    React.createElement('div', { className: 'max-w-3xl mx-auto bg-white rounded-2xl shadow-xl p-8' },
+                        React.createElement('div', { className: 'text-center mb-8' },
+                            React.createElement('div', { className: 'inline-flex items-center justify-center w-16 h-16 bg-blue-100 rounded-full mb-4' },
+                                '❤️'
+                            ),
+                            React.createElement('h1', { className: 'text-3xl font-bold text-gray-800 mb-2' },
+                                'Outil de Positionnement des Compétences Numériques'
+                            ),
+                            React.createElement('p', { className: 'text-gray-600' },
+                                'ATMP - Agence Territoriale pour les Majeurs Protégés'
+                            )
+                        ),
+                        React.createElement('div', { className: 'bg-blue-50 border-l-4 border-blue-500 p-6 mb-6 rounded-r-lg' },
+                            React.createElement('div', { className: 'flex items-start' },
+                                React.createElement('span', { className: 'text-2xl mr-3' }, '🔒'),
+                                React.createElement('div', null,
+                                    React.createElement('h3', { className: 'font-semibold text-blue-900 mb-2' },
+                                        'Confidentialité garantie'
+                                    ),
+                                    React.createElement('p', { className: 'text-blue-800 text-sm' },
+                                        'Vos réponses sont strictement confidentielles. Les résultats sont destinés uniquement à vous-même et au service formation. Ils ne seront jamais communiqués à votre hiérarchie sans votre accord explicite.'
+                                    )
+                                )
+                            )
+                        ),
+                        React.createElement('div', { className: 'space-y-4 mb-8' },
+                            React.createElement('h2', { className: 'text-xl font-semibold text-gray-800 mb-4' },
+                                'Bienvenue !'
+                            ),
+                            React.createElement('p', { className: 'text-gray-700' },
+                                'Cet outil est conçu pour vous accompagner dans le développement de vos compétences numériques. Il ne s\'agit en aucun cas d\'un test ou d\'une évaluation professionnelle.'
+                            ),
+                            React.createElement('p', { className: 'text-gray-700' },
+                                'L\'objectif est simple : identifier ensemble les domaines où une formation pourrait vous être utile pour faciliter votre travail au quotidien, notamment dans le cadre du télétravail.'
+                            ),
+                            React.createElement('p', { className: 'text-gray-700 italic' },
+                                'Soyez honnête avec vous-même : il n\'y a aucune "mauvaise" réponse. Nous sommes tous en apprentissage permanent.'
+                            )
+                        ),
+                        React.createElement('button', {
+                            onClick: () => setCurrentStep('assessment'),
+                            className: 'w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-4 px-6 rounded-lg transition-colors'
+                        }, 'Commencer mon positionnement →'),
+                        React.createElement('p', { className: 'text-center text-sm text-gray-500 mt-4' },
+                            'Durée estimée : 10-15 minutes'
+                        )
+                    )
+                );
+            }
+
+            // Le reste du code continue...
+            return React.createElement('div', { className: 'min-h-screen p-6' },
+                React.createElement('div', { className: 'max-w-3xl mx-auto bg-white rounded-2xl shadow-xl p-8' },
+                    React.createElement('h2', null, 'Outil en cours de chargement...')
+                )
+            );
+        };
+
+        ReactDOM.render(
+            React.createElement(SkillsAssessmentTool),
+            document.getElementById('app')
+        );
+    </script>
+</body>
+</html>
